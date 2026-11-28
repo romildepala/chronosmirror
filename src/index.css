@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(210 17% 98%);
+  --foreground: hsl(210 25% 7.8431%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(210 25% 7.8431%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(210 25% 7.8431%);
+  --primary: hsl(207 90% 54%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(210 25% 7.8431%);
+  --secondary-foreground: hsl(0 0% 100%);
+  --muted: hsl(240 1.9608% 90%);
+  --muted-foreground: hsl(210 25% 7.8431%);
+  --accent: hsl(211.5789 51.3514% 92.7451%);
+  --accent-foreground: hsl(207 90% 54%);
+  --destructive: hsl(356.3033 90.5579% 54.3137%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(201.4286 30.4348% 90.9804%);
+  --input: hsl(200 23.0769% 97.4510%);
+  --ring: hsl(207 90% 54%);
+  --font-sans: 'Lato', sans-serif;
+  --font-serif: 'Lora', serif;
+  --font-mono: Menlo, monospace;
+  --radius: 1rem;
+
+  /* Custom variables for Chronos Mirror */
+  --chronos-bg: hsl(210 17% 98%);
+  --chronos-card-bg: hsl(0 0% 100%);
+  --chronos-text-primary: hsl(210 25% 7.8431%);
+  --chronos-accent: hsl(207 90% 54%);
+  --chronos-accent-hover: hsl(207 90% 44%);
+  --chronos-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  --chronos-shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.15);
+  --chronos-border-radius: 16px;
+  --chronos-transition: all 0.3s ease;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    background-color: var(--chronos-bg);
+    color: var(--chronos-text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+  }
+}
+
+@layer components {
+  .chronos-main-container {
+    background: var(--chronos-card-bg);
+    border-radius: var(--chronos-border-radius);
+    box-shadow: var(--chronos-shadow);
+    padding: 2.5rem;
+    max-width: 800px;
+    width: 100%;
+    transition: var(--chronos-transition);
+  }
+
+  .chronos-main-container:hover {
+    box-shadow: var(--chronos-shadow-hover);
+  }
+
+  .chronos-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: #ddd;
+    outline: none;
+    transition: var(--chronos-transition);
+  }
+
+  .chronos-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--chronos-accent);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 123, 255, 0.3);
+    transition: var(--chronos-transition);
+  }
+
+  .chronos-slider::-webkit-slider-thumb:hover {
+    background: var(--chronos-accent-hover);
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+  }
+
+  .chronos-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--chronos-accent);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 6px rgba(0, 123, 255, 0.3);
+    transition: var(--chronos-transition);
+  }
+
+  .chronos-slider::-moz-range-thumb:hover {
+    background: var(--chronos-accent-hover);
+    transform: scale(1.1);
+  }
+
+  .chronos-result-container {
+    transition: var(--chronos-transition);
+    animation: fadeIn 0.6s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .chronos-highlight {
+    color: var(--chronos-accent);
+    font-weight: 700;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
