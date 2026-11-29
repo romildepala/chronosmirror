@@ -10,7 +10,7 @@ export interface GoodRead {
 export const goodReads: GoodRead[] = [
   { title: "The days are long but the decades are short - Sam Altman", url: "https://blog.samaltman.com/the-days-are-long-but-the-decades-are-short" },
   { title: "The Three Life Commandments of Magnus 2.0", url: "https://medium.com/@magnuskolsson/the-three-life-commandments-of-magnus-2-0-9c681417eb08" },
-  { title: "Connect the dots backwards - Steve Jobs", url: "https://www.youtube.com/watch?v=UF8uR6Z6KLc" },
+  { title: "Steve Jobs - Connect the dots backwards", url: "https://www.youtube.com/watch?v=UF8uR6Z6KLc" },
   { title: "Earnest - Paul Graham", url: "https://www.paulgraham.com/earnest.html" },
   { title: "How to Convince Investors - Paul Graham", url: "https://paulgraham.com/convince.html" },
   { title: "Peter Thiel's forward on the Sovereign Individual", url: "https://mirror.xyz/iamserdar.eth/6B9c_Y7v2Dce-EcDeXzst-_xlxwoc0ncxrfl5QakhOE" },
