@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chronos Mirror</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F6F3EE;
+    --paper-2: #EFEAE2;
+    --ink: #1a1a1a;
+    --soft: #6b665e;
+    --faint: #b8b1a6;
+    --line: #ddd6cb;
+    --nova: #5A29CE;
+    --ribbon: linear-gradient(90deg, #5A29CE 0%, #D32DB2 35%, #F36571 65%, #CCEF31 100%);
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; font-size: 14px; }
+  nav .mark { font-family: var(--serif); font-size: 18px; letter-spacing: -0.01em; text-decoration: none; }
+  nav .links a { color: var(--soft); text-decoration: none; margin-left: 24px; }
+  nav .links a:hover { color: var(--ink); }
+
+  .eyebrow { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--soft); font-weight: 500; }
+  h1, h2, .serif { font-family: var(--serif); font-weight: 300; letter-spacing: -0.02em; }
+
+  /* 1. The question */
+  .hero { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; padding: 40px 0 72px; }
+  .hero h1 { font-size: clamp(44px, 7.4vw, 92px); line-height: 1.02; max-width: 12ch; }
+  .ask { margin-top: 48px; font-family: var(--serif); font-size: clamp(28px, 3.6vw, 44px); font-weight: 300; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.3em; }
+  .ask input { font: inherit; width: 1.6em; text-align: center; background: transparent; border: 0; border-bottom: 2px solid var(--nova); color: var(--nova); outline: none; -moz-appearance: textfield; }
+  .ask input::-webkit-outer-spin-button, .ask input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .hint { margin-top: 14px; color: var(--soft); font-size: 14px; }
+
+  /* 2. The answer */
+  .answer { padding: 72px 0; border-top: 1px solid var(--line); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 32px; }
+  .big { font-family: var(--serif); font-weight: 300; font-size: clamp(72px, 12vw, 160px); line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: lining-nums tabular-nums; }
+  .big.calendar { color: var(--faint); }
+  .pair .label { margin-top: 14px; font-size: 15px; color: var(--soft); }
+  .pair .label strong { color: var(--ink); font-weight: 600; }
+  .memory-line { height: 3px; width: 72px; background: var(--ribbon); margin-top: 18px; border-radius: 2px; }
+  .lede { margin-top: 48px; font-family: var(--serif); font-size: clamp(22px, 2.4vw, 30px); font-weight: 300; line-height: 1.4; max-width: 30ch; }
+
+  /* 3. The ribbon */
+  .ribbon-sec { padding: 72px 0; border-top: 1px solid var(--line); }
+  .ribbon-sec h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.1; margin-top: 12px; max-width: 20ch; }
+  .ribbon-sec p.sub { color: var(--soft); margin-top: 14px; max-width: 56ch; }
+  .rows { margin-top: 48px; display: grid; gap: 56px; }
+  .row .rowlabel { font-size: 13px; color: var(--soft); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .barwrap { position: relative; }
+  .bar { position: relative; display: flex; height: 54px; border-radius: 6px; overflow: hidden; background: var(--paper-2); }
+  .barfill { position: absolute; left: 0; top: 0; bottom: 0; overflow: hidden; transition: width 0.5s ease; }
+  .barfill i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ribbon); }
+  .seg { position: relative; z-index: 1; border-right: 1px solid var(--paper); display: flex; align-items: flex-end; padding: 0 0 6px 6px; font-size: 11px; color: var(--soft); white-space: nowrap; overflow: hidden; }
+  .seg:last-child { border-right: 0; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ribbon); background-size: var(--full, 100%) 100%; opacity: 0.92; transition: width 0.5s ease; }
+  .seg span { position: relative; z-index: 1; }
+  .seg.lived span { color: #fff; }
+  .you { position: absolute; z-index: 2; top: -24px; transform: translateX(-50%); font-size: 12px; font-weight: 600; white-space: nowrap; transition: left 0.5s ease; }
+  .you::after { content: ""; position: absolute; left: 50%; top: 20px; width: 2px; margin-left: -1px; height: 58px; background: var(--ink); }
+
+  /* 4. Milestones */
+  .miles { padding: 72px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .mile .n { font-family: var(--serif); font-weight: 300; font-size: 64px; line-height: 1; letter-spacing: -0.03em; }
+  .mile p { margin-top: 14px; color: var(--soft); max-width: 26ch; }
+  .mile p strong { color: var(--ink); font-weight: 500; }
+
+  /* 5. Choices */
+  .choices { padding: 72px 0; border-top: 1px solid var(--line); }
+  .choices h2 { font-size: clamp(30px, 4vw, 48px); margin-top: 12px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+  .card { background: #fff; border-radius: 16px; padding: 32px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.01em; }
+  .card .q { color: var(--soft); margin-top: 6px; font-size: 15px; }
+  .card .controls { margin-top: 24px; font-family: var(--serif); font-size: 20px; font-weight: 300; line-height: 2; }
+  .card input { font: inherit; width: 2em; text-align: center; border: 0; border-bottom: 1.5px solid var(--nova); color: var(--nova); background: transparent; outline: none; -moz-appearance: textfield; }
+  .card .out { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 15px; }
+  .card .out b { font-family: var(--serif); font-weight: 400; font-size: 34px; letter-spacing: -0.02em; display: block; line-height: 1.1; }
+
+  /* 6. Readings */
+  .reads { padding: 72px 0; border-top: 1px solid var(--line); }
+  .reads h2 { font-size: clamp(30px, 4vw, 48px); margin-top: 12px; }
+  .reads ol { list-style: none; margin-top: 36px; columns: 2; column-gap: 56px; }
+  .reads li { break-inside: avoid; border-top: 1px solid var(--line); }
+  .reads a, .reads .nolink { display: block; padding: 16px 0; text-decoration: none; }
+  .reads .t { font-family: var(--serif); font-size: 20px; font-weight: 400; letter-spacing: -0.01em; line-height: 1.3; }
+  .reads .a { font-size: 13px; color: var(--soft); margin-top: 4px; }
+  .reads a:hover .t { color: var(--nova); }
+  .reads .nolink .t { color: var(--faint); }
+
+  /* 7. Close */
+  footer { padding: 96px 0 48px; border-top: 1px solid var(--line); }
+  footer blockquote { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4.4vw, 56px); line-height: 1.1; letter-spacing: -0.02em; max-width: 18ch; }
+  footer cite { display: block; margin-top: 16px; font-style: normal; color: var(--soft); font-size: 14px; }
+  .how { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 16px 40px; font-size: 13px; color: var(--soft); align-items: center; }
+  .how input { width: 2.6em; font: inherit; border: 0; border-bottom: 1px solid var(--soft); background: transparent; text-align: center; color: var(--ink); -moz-appearance: textfield; }
+  .how p { max-width: 52ch; }
+
+  @media (max-width: 720px) {
+    .hero { min-height: auto; padding: 48px 0 56px; }
+    .pair, .cards, .miles { grid-template-columns: 1fr; gap: 32px; }
+    .reads ol { columns: 1; }
+    .seg { font-size: 9px; padding-left: 3px; }
+    .seg.small span { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="mark" href="#">Chronos Mirror</a>
+    <div class="links"><a href="#ribbon">Your life</a><a href="#readings">Readings</a></div>
+  </nav>
+
+  <!-- 1. The question -->
+  <section class="hero">
+    <p class="eyebrow">A mirror for time</p>
+    <h1 style="margin-top:20px">How far through your life are you?</h1>
+    <label class="ask">I am <input id="age" type="number" min="5" max="110" value="30" aria-label="Your age"> years old.</label>
+    <p class="hint">Change the number. Everything below is about you.</p>
+  </section>
+
+  <!-- 2. The answer -->
+  <section class="answer">
+    <p class="eyebrow">Two clocks</p>
+    <div class="pair">
+      <div>
+        <div class="big calendar"><span id="calPct">38</span>%</div>
+        <p class="label"><strong>By the calendar.</strong> The share of your years you've lived.</p>
+      </div>
+      <div>
+        <div class="big"><span id="memPct">66</span>%</div>
+        <div class="memory-line"></div>
+        <p class="label"><strong>By memory.</strong> The share of your life as you'll remember it.</p>
+      </div>
+    </div>
+    <p class="lede" id="lede">Each year is a smaller slice of the life you've lived so far. At 5, a year is a fifth of everything you know. At 50, it's a fiftieth. That's why time seems to speed up.</p>
+  </section>
+
+  <!-- 3. The ribbon -->
+  <section class="ribbon-sec" id="ribbon">
+    <p class="eyebrow">Your life, stretched by memory</p>
+    <h2>The early decades take up most of the picture.</h2>
+    <p class="sub">The top bar is your life as the calendar sees it: every decade the same size. The bottom bar is the same life, sized by how much of it you'll remember.</p>
+    <div class="rows">
+      <div class="row"><div class="rowlabel"><span>By the calendar</span></div><div class="barwrap" id="barCal"></div></div>
+      <div class="row"><div class="rowlabel"><span>By memory</span></div><div class="barwrap" id="barMem"></div></div>
+    </div>
+  </section>
+
+  <!-- 4. Milestones -->
+  <section class="miles">
+    <div class="mile"><div class="n" id="half">19</div><p><strong>Half</strong> of the life you'll remember is lived by this age.</p></div>
+    <div class="mile"><div class="n" id="threeq">39</div><p><strong>Three-quarters</strong> is lived by this age.</p></div>
+    <div class="mile"><div class="n"><span id="nextDec">10</span>%</div><p>How much of your remembered life <strong id="nextDecLabel">your next ten years</strong> will feel like.</p></div>
+  </section>
+
+  <!-- 5. Choices -->
+  <section class="choices">
+    <p class="eyebrow">Spending time</p>
+    <h2>What this means for your choices.</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Holiday now, or later?</h3>
+        <p class="q">The same trip weighs more in memory the younger you are.</p>
+        <div class="controls">A <input id="hw" type="number" value="2" min="1" max="52"> week trip at <input id="h1" type="number" value="25"> versus at <input id="h2" type="number" value="50">.</div>
+        <div class="out"><b><span id="hx">2.0</span>× longer</b>That's how much longer it will feel at <span id="h1b">25</span> than at <span id="h2b">50</span>.</div>
+      </div>
+      <div class="card">
+        <h3>A life together</h3>
+        <p class="q">How much of your remembered life comes after you marry.</p>
+        <div class="controls">If I marry at <input id="m" type="number" value="30">.</div>
+        <div class="out"><b><span id="mx">34</span>%</b>of your life, as you'll remember it, will be married life.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Readings -->
+  <section class="reads" id="readings">
+    <p class="eyebrow">Readings on time</p>
+    <h2>Essays, talks and books I keep returning to.</h2>
+    <ol id="readList"></ol>
+  </section>
+
+  <!-- 7. Close -->
+  <footer>
+    <blockquote>The days are long but the decades are short.</blockquote>
+    <cite>Sam Altman</cite>
+    <div class="how">
+      <p>How this works: each year of life counts for 1 ÷ your age at the time, and the first few years, which nobody remembers, count for nothing.</p>
+      <label>Life expectancy <input id="L" type="number" value="80"></label>
+      <label>Years before memories begin <input id="P" type="number" value="4"></label>
+    </div>
+  </footer>
+</div>
+
+<script>
+const reads = [
+  ["The days are long but the decades are short", "Sam Altman", "https://blog.samaltman.com/the-days-are-long-but-the-decades-are-short"],
+  ["The Three Life Commandments of Magnus 2.0", "Magnus Kolsson", "https://medium.com/@magnuskolsson/the-three-life-commandments-of-magnus-2-0-9c681417eb08"],
+  ["Connect the dots backwards", "Steve Jobs", "https://www.youtube.com/watch?v=UF8uR6Z6KLc"],
+  ["Earnest", "Paul Graham", "https://www.paulgraham.com/earnest.html"],
+  ["How to Convince Investors", "Paul Graham", "https://paulgraham.com/convince.html"],
+  ["Foreword to The Sovereign Individual", "Peter Thiel", "https://mirror.xyz/iamserdar.eth/6B9c_Y7v2Dce-EcDeXzst-_xlxwoc0ncxrfl5QakhOE"],
+  ["A friend's email on leaving McKinsey", "Coming soon", ""],
+  ["A friend's email: don't leave Oxford", "Coming soon", ""],
+  ["Climbing the Wrong Hill", "Chris Dixon", "https://cdixon.org/2009/09/19/climbing-the-wrong-hill"],
+  ["Thoughts on Time", "Romil Depala", "https://daydreams.substack.com/p/thoughts-on-time-part-i-allocation?r=b4fwn"],
+  ["Staring into the Abyss", "Ben Kuhn", "https://www.benkuhn.net/abyss/"],
+  ["Guide to Personal Productivity", "Marc Andreessen", "https://pmarchive.com/guide_to_personal_productivity.html"],
+];
+document.getElementById('readList').innerHTML = reads.map(([t,a,u]) => u
+  ? `<li><a href="${u}" target="_blank" rel="noopener"><div class="t">${t}</div><div class="a">${a}</div></a></li>`
+  : `<li><div class="nolink"><div class="t">${t}</div><div class="a">${a}</div></div></li>`).join('');
+
+const $ = id => document.getElementById(id);
+const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+
+function render() {
+  const L = Math.max(10, num('L', 80)), P = Math.max(0, num('P', 4));
+  const age = Math.min(L, Math.max(P + 1, num('age', 30)));
+  const w = a => a <= P ? 0 : 1 / a;
+  const cum = x => { let s = 0; for (let a = 1; a <= Math.floor(x); a++) s += w(a); return s; };
+  const T = cum(L);
+  const pct = x => cum(x) / T;
+  const findAge = f => { for (let a = 1; a <= L; a++) if (pct(a) >= f) return a; return L; };
+
+  $('calPct').textContent = Math.round(age / L * 100);
+  $('memPct').textContent = Math.round(pct(age) * 100);
+  $('half').textContent = findAge(0.5);
+  $('threeq').textContent = findAge(0.75);
+  const nd = Math.min(L, age + 10);
+  $('nextDec').textContent = Math.round((pct(nd) - pct(age)) * 100);
+  $('nextDecLabel').textContent = nd >= L ? 'the rest of your years' : `your next ten years (${age} to ${nd})`;
+
+  // ribbons: one segment per decade
+  const decades = []; for (let d = 0; d < L; d += 10) decades.push([d, Math.min(L, d + 10)]);
+  const build = (el, sizeOf) => {
+    const total = decades.reduce((s, [a, b]) => s + sizeOf(a, b), 0);
+    const youPos = decades.reduce((s, [a, b]) => s + (age >= b ? sizeOf(a, b) : age > a ? sizeOf(a, age) : 0), 0) / total * 100;
+    const segs = decades.map(([a, b]) => {
+      const share = sizeOf(a, b) / total * 100;
+      return `<div class="seg ${age >= b ? 'lived' : ''} ${share < 6 ? 'small' : ''}" style="width:${share}%"><span>${a === 0 ? 'Birth' : a + 's'}</span></div>`;
+    }).join('');
+    el.innerHTML = `<div class="bar"><div class="barfill" style="width:${youPos}%"><i style="width:${10000 / Math.max(youPos, 0.01)}%"></i></div>${segs}</div>` +
+      `<div class="you" style="left:${youPos}%">You, at ${age}</div>`;
+  };
+  build($('barCal'), (a, b) => b - a);
+  build($('barMem'), (a, b) => Math.max(cum(b) - cum(a), 0.0001));
+
+  const hw = num('hw', 2), h1 = num('h1', 25), h2 = num('h2', 50);
+  $('hx').textContent = (w(h2) > 0 ? w(h1) / w(h2) : 0).toFixed(1);
+  $('h1b').textContent = h1; $('h2b').textContent = h2;
+  const m = num('m', 30);
+  $('mx').textContent = m >= L ? 0 : Math.round((T - cum(m - 1)) / T * 100);
+}
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
