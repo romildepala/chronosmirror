@@ -1,16 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chronos Mirror - Life in Perspective</title>
-    <meta name="description" content="Discover your psychological memory half-life – the age at which you'll have accumulated half of all your lifetime memories. This contemplative tool visualizes how our perception of time changes as we age." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Lato:wght@300;400;500;600&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="How far through your life are you? A small place for notes, essays and books about time." />
+<title>Chronos Mirror</title>
+<style>
+  body { margin: 0; background: #fff; color: #111; font-family: Georgia, 'Times New Roman', serif; font-size: 18px; line-height: 1.55; }
+  main { max-width: 620px; margin: 0 auto; padding: 56px 20px 80px; }
+  h1 { font-size: 28px; font-weight: normal; margin: 0 0 6px; }
+  h2 { font-size: 20px; font-weight: normal; margin: 48px 0 12px; }
+  p { margin: 0 0 14px; }
+  .muted { color: #666; }
+  a { color: #111; }
+  a:hover { color: #555; }
+  input { font: inherit; width: 2.2em; border: 0; border-bottom: 1px solid #111; text-align: center; background: transparent; color: #111; padding: 0; -moz-appearance: textfield; }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .big { font-size: 22px; }
+  svg { display: block; width: 100%; height: auto; margin: 20px 0 6px; }
+  ul { padding-left: 20px; margin: 0; }
+  li { margin: 6px 0; }
+  footer { margin-top: 64px; font-size: 14px; color: #888; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Chronos Mirror</h1>
+  <p class="muted">Notes, essays and books about time.</p>
+
+  <h2>How far through your life are you?</h2>
+  <p class="big">I am <input id="age" type="number" value="30"> years old.</p>
+  <p>By the calendar, I'm <b id="cal">38%</b> of the way through life.<br>
+     By memory, I'm <b id="mem">66%</b> of the way through.</p>
+  <p class="muted">Each year is a smaller slice of the life you've lived so far. At 5, a year is a fifth of everything you know. At 50, it's a fiftieth. So the years you'll remember most come early.</p>
+
+  <svg id="chart" viewBox="0 0 580 200" aria-label="Share of remembered life by age"></svg>
+  <p class="muted" style="font-size:14px">How much of your life you'll remember, by age. Half of it is lived by <span id="half">19</span>, three-quarters by <span id="tq">39</span>.</p>
+
+  <h2>A few questions</h2>
+  <p>A <input id="hw" type="number" value="2"> week holiday at <input id="h1" type="number" value="25"> will feel <b id="hx">2.0×</b> as long as the same holiday at <input id="h2" type="number" value="50">.</p>
+  <p>If I marry at <input id="m" type="number" value="30">, <b id="mx">35%</b> of my remembered life will be married life.</p>
+
+  <h2>Good reads</h2>
+  <ul id="reads"></ul>
+
+  <footer>
+    Assumes a life of <input id="L" type="number" value="80"> years, with the first <input id="P" type="number" value="4"> not remembered. Each year counts for 1 ÷ your age.
+  </footer>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
 </html>
