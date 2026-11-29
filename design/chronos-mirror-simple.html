@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chronos Mirror</title>
+<style>
+  body { margin: 0; background: #fff; color: #111; font-family: Georgia, 'Times New Roman', serif; font-size: 18px; line-height: 1.55; }
+  main { max-width: 620px; margin: 0 auto; padding: 56px 20px 80px; }
+  h1 { font-size: 28px; font-weight: normal; margin: 0 0 6px; }
+  h2 { font-size: 20px; font-weight: normal; margin: 48px 0 12px; }
+  p { margin: 0 0 14px; }
+  .muted { color: #666; }
+  a { color: #111; }
+  a:hover { color: #555; }
+  input { font: inherit; width: 2.2em; border: 0; border-bottom: 1px solid #111; text-align: center; background: transparent; color: #111; padding: 0; -moz-appearance: textfield; }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .big { font-size: 22px; }
+  svg { display: block; width: 100%; height: auto; margin: 20px 0 6px; }
+  ul { padding-left: 20px; margin: 0; }
+  li { margin: 6px 0; }
+  footer { margin-top: 64px; font-size: 14px; color: #888; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Chronos Mirror</h1>
+  <p class="muted">Notes, essays and books about time.</p>
+
+  <h2>How far through your life are you?</h2>
+  <p class="big">I am <input id="age" type="number" value="30"> years old.</p>
+  <p>By the calendar, I'm <b id="cal">38%</b> of the way through life.<br>
+     By memory, I'm <b id="mem">66%</b> of the way through.</p>
+  <p class="muted">Each year is a smaller slice of the life you've lived so far. At 5, a year is a fifth of everything you know. At 50, it's a fiftieth. So the years you'll remember most come early.</p>
+
+  <svg id="chart" viewBox="0 0 580 200" aria-label="Share of remembered life by age"></svg>
+  <p class="muted" style="font-size:14px">How much of your life you'll remember, by age. Half of it is lived by <span id="half">19</span>, three-quarters by <span id="tq">39</span>.</p>
+
+  <h2>A few questions</h2>
+  <p>A <input id="hw" type="number" value="2"> week holiday at <input id="h1" type="number" value="25"> will feel <b id="hx">2.0×</b> as long as the same holiday at <input id="h2" type="number" value="50">.</p>
+  <p>If I marry at <input id="m" type="number" value="30">, <b id="mx">35%</b> of my remembered life will be married life.</p>
+
+  <h2>Good reads</h2>
+  <ul id="reads"></ul>
+
+  <footer>
+    Assumes a life of <input id="L" type="number" value="80"> years, with the first <input id="P" type="number" value="4"> not remembered. Each year counts for 1 ÷ your age.
+  </footer>
+</main>
+<script>
+const reads = [
+  ["The days are long but the decades are short", "Sam Altman", "https://blog.samaltman.com/the-days-are-long-but-the-decades-are-short"],
+  ["The Three Life Commandments of Magnus 2.0", "", "https://medium.com/@magnuskolsson/the-three-life-commandments-of-magnus-2-0-9c681417eb08"],
+  ["Connect the dots backwards", "Steve Jobs", "https://www.youtube.com/watch?v=UF8uR6Z6KLc"],
+  ["Earnest", "Paul Graham", "https://www.paulgraham.com/earnest.html"],
+  ["How to Convince Investors", "Paul Graham", "https://paulgraham.com/convince.html"],
+  ["Peter Thiel's foreword to The Sovereign Individual", "", "https://mirror.xyz/iamserdar.eth/6B9c_Y7v2Dce-EcDeXzst-_xlxwoc0ncxrfl5QakhOE"],
+  ["Climbing the Wrong Hill", "Chris Dixon", "https://cdixon.org/2009/09/19/climbing-the-wrong-hill"],
+  ["Thoughts on Time", "Romil Depala", "https://daydreams.substack.com/p/thoughts-on-time-part-i-allocation?r=b4fwn"],
+  ["Staring into the Abyss", "Ben Kuhn", "https://www.benkuhn.net/abyss/"],
+  ["Guide to Personal Productivity", "Marc Andreessen", "https://pmarchive.com/guide_to_personal_productivity.html"],
+];
+document.getElementById('reads').innerHTML = reads.map(([t,a,u]) =>
+  `<li><a href="${u}">${t}</a>${a ? ` <span class="muted">· ${a}</span>` : ''}</li>`).join('');
+
+const $ = id => document.getElementById(id);
+const n = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+function render() {
+  const L = Math.max(10, n('L', 80)), P = Math.max(0, n('P', 4));
+  const age = Math.min(L, Math.max(P + 1, n('age', 30)));
+  const w = a => a <= P ? 0 : 1 / a;
+  const cum = x => { let s = 0; for (let a = 1; a <= Math.floor(x); a++) s += w(a); return s; };
+  const T = cum(L), pct = x => cum(x) / T;
+  const at = f => { for (let a = 1; a <= L; a++) if (pct(a) >= f) return a; return L; };
+  $('cal').textContent = Math.round(age / L * 100) + '%';
+  $('mem').textContent = Math.round(pct(age) * 100) + '%';
+  $('half').textContent = at(0.5); $('tq').textContent = at(0.75);
+  const h1 = n('h1', 25), h2 = n('h2', 50);
+  $('hx').textContent = (w(h2) > 0 ? w(h1) / w(h2) : 0).toFixed(1) + '×';
+  const m = n('m', 30);
+  $('mx').textContent = (m >= L ? 0 : Math.round((T - cum(m - 1)) / T * 100)) + '%';
+
+  // plain line chart: x = age, y = share remembered
+  const W = 580, H = 200, l = 30, b = 24, t = 8, r = 8;
+  const X = a => l + (a / L) * (W - l - r), Y = f => t + (1 - f) * (H - t - b);
+  let d = `M${X(0)},${Y(0)}`; for (let a = 1; a <= L; a++) d += ` L${X(a)},${Y(pct(a))}`;
+  const ticks = [0, 20, 40, 60, 80].filter(v => v <= L);
+  $('chart').innerHTML =
+    `<line x1="${l}" y1="${Y(0)}" x2="${W - r}" y2="${Y(0)}" stroke="#ccc"/>` +
+    ticks.map(v => `<text x="${X(v)}" y="${H - 6}" font-size="12" fill="#888" text-anchor="middle">${v}</text>`).join('') +
+    `<text x="0" y="${Y(1) + 4}" font-size="12" fill="#888">100%</text><text x="0" y="${Y(0.5) + 4}" font-size="12" fill="#888">50%</text>` +
+    `<line x1="${l}" y1="${Y(0.5)}" x2="${W - r}" y2="${Y(0.5)}" stroke="#eee"/>` +
+    `<path d="${d}" fill="none" stroke="#111" stroke-width="1.5"/>` +
+    `<line x1="${X(age)}" y1="${Y(pct(age))}" x2="${X(age)}" y2="${Y(0)}" stroke="#111" stroke-dasharray="2 3"/>` +
+    `<circle cx="${X(age)}" cy="${Y(pct(age))}" r="4" fill="#111"/>` +
+    `<text x="${X(age) + 8}" y="${Y(pct(age)) + 16}" font-size="13" fill="#111">you, ${age}</text>`;
+}
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
